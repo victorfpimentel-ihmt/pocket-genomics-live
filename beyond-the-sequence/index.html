@@ -177,6 +177,8 @@ body.proj #stage .thumbs,body.proj #stage .stageBar,body.proj #stage .srx,
 body.proj #stage .note,body.proj #stage .eyebrow,body.proj #stage h2,
 body.proj #stage .rule,body.proj #stage .slideCap,
 body.proj section:not(#stage):not(#vote1):not(#vote2){display:none}
+body.proj .wrap>.eyebrow,body.proj .wrap>h1,body.proj .wrap>.lead,
+body.proj .wrap>p,body.proj .wrap>hr{display:none}
 body.proj #vote1,body.proj #vote2{display:none}
 body.proj.showv1 #vote1,body.proj.showv2 #vote2{
   display:block;position:fixed;right:26px;bottom:74px;width:min(36vw,520px);z-index:70;
@@ -212,7 +214,7 @@ footer a{color:var(--mint);text-decoration:none}
 <div id="floats"></div>
 <div id="projBar"><span class="live"><span class="d"></span><span id="projLive">connecting…</span></span><span>Slide <b id="projN">1</b> / 20</span><span id="projT"></span><span class="rx" id="projRx"></span></div>
 <div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
-  <span id="buildT">2026-11-27 · build 4</span></div>
+  <span id="buildT">2026-11-27 · build 5</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
