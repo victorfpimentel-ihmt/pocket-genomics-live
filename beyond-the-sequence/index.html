@@ -204,7 +204,8 @@ body.proj #projBar{display:flex}
 #projBar .rx{margin-left:auto;display:flex;gap:14px;font-size:17px;color:var(--ink)}
 #projBar .rx i{font-style:normal;font-size:12px;color:var(--mint);margin-left:3px;
   position:relative;top:-5px;font-weight:700}
-#sAnim{display:none;position:absolute;inset:0;background-size:cover;background-position:center}
+#sAnim{display:none;position:absolute;left:0;top:0;background-size:100% 100%;
+  background-repeat:no-repeat;background-position:center}
 .stageWrap.anim #sAnim{display:block}
 .stageWrap.anim #sImg{visibility:hidden}
 #sAnim .ly{position:absolute;display:block;opacity:0;will-change:transform,opacity;
@@ -225,7 +226,7 @@ footer a{color:var(--mint);text-decoration:none}
 <div id="floats"></div>
 <div id="projBar"><span class="live"><span class="d"></span><span id="projLive">connecting…</span></span><span>Slide <b id="projN">1</b> / 20</span><span id="projT"></span><span class="rx" id="projRx"></span></div>
 <div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
-  <span id="buildT">2026-11-27 · build 7</span></div>
+  <span id="buildT">2026-11-27 · build 8</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -635,12 +636,23 @@ footer a{color:var(--mint);text-decoration:none}
   fetch("assets/anim/cascade.json").then(function(r){return r.json();})
     .then(function(j){ CASCADE=j; paintCascade(); })
     .catch(function(){ CASCADE=null; });
+  function layoutAnim(){
+    if(!sAnim || !sAnim.dataset.ar) return;
+    var wrap=document.querySelector(".stageWrap");
+    var cw=wrap.clientWidth, ch=wrap.clientHeight, ar=parseFloat(sAnim.dataset.ar);
+    var w=cw, h=w/ar;
+    if(h>ch){ h=ch; w=h*ar; }
+    sAnim.style.width=w+"px"; sAnim.style.height=h+"px";
+    sAnim.style.left=((cw-w)/2)+"px"; sAnim.style.top=((ch-h)/2)+"px";
+  }
+  window.addEventListener("resize", layoutAnim);
   function paintCascade(){
     if(!sAnim) return;
     var wrap=document.querySelector(".stageWrap");
     var rec=CASCADE && CASCADE[String(cur+1)];
     if(!rec){ wrap.classList.remove("anim"); sAnim.innerHTML=""; return; }
     wrap.classList.add("anim");
+    sAnim.dataset.ar = (rec.w / rec.h);
     sAnim.style.backgroundImage='url("'+rec.bg+'")';
     sAnim.innerHTML="";                       // rebuilding restarts the cascade
     rec.steps.forEach(function(st){
@@ -652,6 +664,7 @@ footer a{color:var(--mint);text-decoration:none}
       im.style.setProperty("--d", st.dur+"ms");
       sAnim.appendChild(im);
     });
+    layoutAnim();
   }
   var sVid=document.getElementById("sVid"), stageWrap=null;
   function paintClip(){
