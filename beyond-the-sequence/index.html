@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Beyond the Sequence — Live</title>
+<meta name="description" content="Audience companion for the keynote Beyond the Sequence (2026). Anonymous, no account, nothing leaves your phone.">
+<meta name="theme-color" content="#05101a">
+<style>
+:root{
+  --navy:#05101a; --navy2:#09182d; --green:#07241f; --slate:#122230;
+  --ink:#f2f7fb; --muted:#8fa6b8; --dim:#5b7284;
+  --mint:#3fd9b8; --amber:#ffb547; --coral:#ff6b6b;
+  --line:rgba(255,255,255,.1);
+  --disp:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy) 55%,var(--green) 100%);
+  background-attachment:fixed;color:var(--ink);
+  font:16px/1.55 var(--disp);
+  padding:0 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 80px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--mint);margin:0 0 10px}
+h1{font-size:clamp(30px,9vw,44px);line-height:1.02;margin:0 0 14px;font-weight:700;letter-spacing:-.02em}
+h1 .alt{color:var(--mint);display:block}
+h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 12px;color:var(--muted);font-size:15px}
+p.lead{color:var(--ink)}
+section{margin:34px 0 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(18,34,48,.5)}
+section.plain{border:0;background:none;padding:22px 0}
+hr.rule{border:0;height:3px;width:58px;background:var(--amber);margin:14px 0 18px;border-radius:2px}
+.opts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+button.opt{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+  background:var(--slate);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;color:var(--ink);font:inherit;font-size:15px;transition:.16s;
+}
+button.opt:active{transform:scale(.985)}
+button.opt .k{font-weight:700;color:var(--amber);min-width:18px}
+button.opt[aria-pressed="true"]{border-color:var(--mint);background:rgba(63,217,184,.14)}
+button.opt[aria-pressed="true"] .k{color:var(--mint)}
+.note{font-size:12.5px;color:var(--dim);margin-top:14px}
+.state{margin-top:14px;font-size:14px;color:var(--mint);font-weight:600;display:none}
+.state.on{display:block}
+.rx{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.react{
+  flex:1 1 86px;background:var(--slate);border:1px solid var(--line);border-radius:14px;
+  padding:14px 6px 11px;cursor:pointer;color:var(--muted);font:inherit;font-size:11.5px;transition:.16s;
+}
+button.react .e{display:block;font-size:26px;line-height:1.1;margin-bottom:4px}
+button.react:active{transform:scale(.94)}
+button.react .n{color:var(--mint);font-weight:700}
+textarea,input[type=email]{
+  width:100%;background:var(--navy2);border:1px solid var(--line);border-radius:14px;
+  color:var(--ink);font:inherit;font-size:15px;padding:13px 14px;margin-top:14px;resize:vertical;
+}
+textarea{min-height:104px}
+.btn{
+  display:inline-block;width:100%;text-align:center;margin-top:12px;padding:14px;
+  border-radius:14px;border:1px solid var(--mint);background:transparent;color:var(--mint);
+  font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;
+}
+.btn.solid{background:var(--mint);color:#052018;border-color:var(--mint)}
+.btn:active{transform:scale(.99)}
+.qlist{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.qlist li{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.qlist li span{display:block;color:var(--dim);font-size:11.5px;margin-top:6px}
+.papers{display:grid;gap:12px;margin-top:16px}
+.paper{display:block;text-decoration:none;background:var(--slate);border:1px solid var(--line);
+  border-left:3px solid var(--mint);border-radius:12px;padding:14px 16px;color:var(--ink)}
+.paper.amber{border-left-color:var(--amber)} .paper.coral{border-left-color:var(--coral)}
+.paper .j{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.paper.amber .j{color:var(--amber)} .paper.coral .j{color:var(--coral)}
+.paper .t{font-size:14.5px;font-weight:600;margin:6px 0 4px;line-height:1.3}
+.paper .m{font-size:11.5px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:26px;color:var(--mint);line-height:1.1}
+.stat.a b{color:var(--amber)} .stat.c b{color:var(--coral)}
+.stat span{font-size:11.5px;color:var(--muted);display:block;margin-top:5px;line-height:1.35}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--amber);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸ ";color:var(--amber)}
+details[open] summary:before{content:"▾ "}
+footer{margin-top:40px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
+footer a{color:var(--mint);text-decoration:none}
+.priv{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
+  <h1>You are not just an audience.<span class="alt">You are part of the discovery.</span></h1>
+  <p class="lead">Victor Figueiredo Pimentel — Assistant Researcher, IHMT | NOVA — GHTM.</p>
+  <p>Anonymous. No account, no app. Everything you tap stays on this phone — nothing is sent anywhere.</p>
+
+  <section id="vote1">
+    <p class="eyebrow">Interactive moment I</p>
+    <h2>Predict the science</h2>
+    <hr class="rule">
+    <p class="lead">In South America, sequences inside recently active transmission clusters — what happened to resistance against the NRTI core?</p>
+    <ul class="opts" data-poll="p1">
+      <li><button class="opt" data-v="A"><span class="k">A</span> Lower than outside clusters</button></li>
+      <li><button class="opt" data-v="B"><span class="k">B</span> No difference</button></li>
+      <li><button class="opt" data-v="C"><span class="k">C</span> Higher than outside clusters</button></li>
+      <li><button class="opt" data-v="D"><span class="k">D</span> Too few data to tell</button></li>
+    </ul>
+    <p class="state" id="s-p1">Recorded. Watch the screen for the result.</p>
+    <details>
+      <summary>Show me the published answer</summary>
+      <p style="margin-top:12px">Clustering behaves overall as a protective factor — yet sequences inside recently active clusters carry a <strong style="color:var(--ink)">higher</strong> prevalence of resistance to the NRTI core. Answer <strong style="color:var(--mint)">C</strong>.</p>
+      <p class="note">Source: Queirós, Valadas, … Pimentel. Submitted to The Lancet Regional Health – Americas.</p>
+    </details>
+    <p class="note">This records your own perception only. It is not study data and it is never shown as such.</p>
+  </section>
+
+  <section id="vote2">
+    <p class="eyebrow">Interactive moment II</p>
+    <h2>What is the greatest bottleneck in genomic surveillance?</h2>
+    <hr class="rule">
+    <ul class="opts" data-poll="p2">
+      <li><button class="opt" data-v="A"><span class="k">A</span> Generating genomic data</button></li>
+      <li><button class="opt" data-v="B"><span class="k">B</span> Analysing complex datasets</button></li>
+      <li><button class="opt" data-v="C"><span class="k">C</span> Interpreting scientific results</button></li>
+      <li><button class="opt" data-v="D"><span class="k">D</span> Translating evidence into action</button></li>
+    </ul>
+    <p class="state" id="s-p2">Recorded. Whichever one the room picks, the next two platforms were built for it.</p>
+  </section>
+
+  <section id="reactions">
+    <p class="eyebrow">Live reactions</p>
+    <h2>How is this landing?</h2>
+    <hr class="rule">
+    <p>Tap as often as you like. Your taps are counted on your phone only.</p>
+    <div class="rx" id="rx"></div>
+  </section>
+
+  <section id="questions">
+    <p class="eyebrow">Scientific questions</p>
+    <h2>Ask something</h2>
+    <hr class="rule">
+    <p>Write it down now so you do not lose it. It stays on this phone until you choose to send it.</p>
+    <textarea id="q" placeholder="Your question, a suggested feature, or a research area worth exploring…"></textarea>
+    <button class="btn solid" id="qadd">Save question</button>
+    <ul class="qlist" id="qlist"></ul>
+    <button class="btn" id="qsend" hidden>Send my questions by email</button>
+    <p class="note">No contact details required. Sending opens your own mail app — you decide whether to press send.</p>
+  </section>
+
+  <section id="collab">
+    <p class="eyebrow">Separate and optional</p>
+    <h2>Interested in collaborating?</h2>
+    <hr class="rule">
+    <p>Kept apart from the anonymous questions above. Contacts are collected only if you choose to leave them.</p>
+    <textarea id="c" placeholder="What would you want to work on together?"></textarea>
+    <input type="email" id="cmail" placeholder="your email (optional)" autocomplete="email">
+    <button class="btn" id="csend">Open an email to Victor</button>
+  </section>
+
+  <section class="plain" id="science">
+    <p class="eyebrow">The evidence behind the talk</p>
+    <h2>Four studies, 2026</h2>
+    <hr class="rule">
+    <div class="papers">
+      <a class="paper" href="https://doi.org/10.1038/s41598-026-71474-6" target="_blank" rel="noopener">
+        <div class="j">Scientific Reports · in press</div>
+        <div class="t">HIV-1 drug resistance transmission cluster dynamics among men who have sex with men across Europe</div>
+        <div class="m">Valadas B, Sebastião CS, … Abecasis AB, Pimentel V.</div></a>
+      <a class="paper amber" href="https://doi.org/10.1093/jac/dkag355" target="_blank" rel="noopener">
+        <div class="j">J Antimicrob Chemother 2026 · 81: dkag355</div>
+        <div class="t">Understanding integrase inhibitor resistance in Angola: INSTI-naive vs INSTI-experienced individuals</div>
+        <div class="m">Pocongo B, Furtado M, … Piedade J, Pimentel V. (corresponding)</div></a>
+      <a class="paper" href="https://doi.org/10.1038/s41598-026-80210-z" target="_blank" rel="noopener">
+        <div class="j">Scientific Reports · in press</div>
+        <div class="t">Beyond known resistance mutations: machine learning identified potential codons linked to HIV-1B integrase resistance</div>
+        <div class="m">Frazão ML, Almeida M, … Sebastião CS, Pimentel V.</div></a>
+      <div class="paper coral">
+        <div class="j">Lancet Reg Health – Americas · submitted</div>
+        <div class="t">The future of HIV-1 resistance in South America: transmission networks sustain NRTI resistance in the DTG era</div>
+        <div class="m">Queirós G*, Valadas B*, … Sebastião CS, Pimentel V. — under review, no link yet</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>31,931</b><span>PR + RT sequences, South America, subtypes B, C and F1</span></div>
+      <div class="stat c"><b>58.5%</b><span>acquired M184V/I, subtype B (95% CI 57.1–59.9)</span></div>
+      <div class="stat a"><b>3.18%</b><span>definitive co-occurrence of K65R and M184V</span></div>
+      <div class="stat"><b>28%</b><span>overall DRM prevalence across Europe (95% CI 26.5–29.5)</span></div>
+      <div class="stat a"><b>492</b><span>European transmission clusters, covering 49% of sequences</span></div>
+      <div class="stat c"><b>68.2%</b><span>NNRTI resistance in Angola (95% CI 56.2–78.2)</span></div>
+    </div>
+    <p class="note">Values as reported in the four studies. Submitted work is identified as such; nothing here is simulated.</p>
+  </section>
+
+  <section id="tools">
+    <p class="eyebrow">The platforms</p>
+    <h2>JAGUAR and ATLAS</h2>
+    <hr class="rule">
+    <p class="lead"><strong style="color:var(--mint)">JAGUAR</strong> — one HIV programme end to end: resistance, phylogeny, clusters, transmission networks, statistics and forecasting, on your own computer.</p>
+    <p class="lead"><strong style="color:var(--mint)">ATLAS</strong> — any pathogen: annotate a tree, read the metadata with it, and map where it went.</p>
+    <p class="note">JAGUAR AI is in development. Everything shown in the talk is the running application, unmodified.</p>
+  </section>
+
+  <div class="priv">
+    <strong style="color:var(--muted)">What this page does with your data:</strong> nothing leaves your phone. Votes, reactions and drafts are kept in this browser's local storage so you do not lose them, and you can clear them below. There is no server, no analytics, no account and no cookie.
+    <button class="btn" id="clear" style="margin-top:14px">Clear everything on this phone</button>
+  </div>
+
+  <footer>
+    Victor Figueiredo Pimentel · IHMT | NOVA — GHTM<br>
+    <a href="mailto:victor.pimentel@ihmt.unl.pt">victor.pimentel@ihmt.unl.pt</a><br>
+    <a href="../">← Pocket-sized Genomics Live</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAIL="victor.pimentel@ihmt.unl.pt";
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+  /* ---- polls ---- */
+  document.querySelectorAll("[data-poll]").forEach(function(ul){
+    var key="bts."+ul.dataset.poll, saved=get(key,null);
+    var state=document.getElementById("s-"+ul.dataset.poll);
+    function paint(v){
+      ul.querySelectorAll(".opt").forEach(function(b){
+        b.setAttribute("aria-pressed", b.dataset.v===v ? "true":"false");
+      });
+      if(v&&state) state.classList.add("on");
+    }
+    paint(saved);
+    ul.addEventListener("click",function(e){
+      var b=e.target.closest(".opt"); if(!b) return;
+      var v=b.dataset.v===get(key,null)?null:b.dataset.v;
+      set(key,v); paint(v);
+    });
+  });
+
+  /* ---- reactions ---- */
+  var RX=[["🤯","Mind-blowing"],["👏","Impressive"],["🔥","Exciting"],["💡","Inspiring"],["❤️","I love this"]];
+  var counts=get("bts.rx",{}), box=document.getElementById("rx");
+  RX.forEach(function(r,i){
+    var b=document.createElement("button");
+    b.className="react"; b.type="button";
+    b.innerHTML='<span class="e">'+r[0]+'</span>'+r[1]+' <span class="n"></span>';
+    var n=b.querySelector(".n");
+    function paint(){ n.textContent = counts[i] ? "×"+counts[i] : ""; }
+    paint();
+    b.addEventListener("click",function(){ counts[i]=(counts[i]||0)+1; set("bts.rx",counts); paint(); });
+    box.appendChild(b);
+  });
+
+  /* ---- questions ---- */
+  var qs=get("bts.q",[]), list=document.getElementById("qlist"),
+      ta=document.getElementById("q"), send=document.getElementById("qsend");
+  function paintQ(){
+    list.innerHTML="";
+    qs.forEach(function(item,i){
+      var li=document.createElement("li");
+      li.textContent=item.t;
+      var sp=document.createElement("span"); sp.textContent=item.d+" — tap to remove";
+      li.appendChild(sp);
+      li.addEventListener("click",function(){ qs.splice(i,1); set("bts.q",qs); paintQ(); });
+      list.appendChild(li);
+    });
+    send.hidden = qs.length===0;
+  }
+  paintQ();
+  document.getElementById("qadd").addEventListener("click",function(){
+    var t=ta.value.trim(); if(!t) return;
+    qs.push({t:t,d:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})});
+    set("bts.q",qs); ta.value=""; paintQ();
+  });
+  send.addEventListener("click",function(){
+    var body=qs.map(function(q,i){return (i+1)+". "+q.t;}).join("\n\n");
+    location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Beyond the Sequence — question")+
+      "&body="+encodeURIComponent(body);
+  });
+
+  /* ---- collaboration ---- */
+  document.getElementById("csend").addEventListener("click",function(){
+    var t=document.getElementById("c").value.trim(), m=document.getElementById("cmail").value.trim();
+    var body=t+(m?"\n\nYou can reach me at: "+m:"");
+    location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Beyond the Sequence — collaboration")+
+      "&body="+encodeURIComponent(body);
+  });
+
+  /* ---- clear ---- */
+  document.getElementById("clear").addEventListener("click",function(){
+    ["bts.p1","bts.p2","bts.rx","bts.q"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>
