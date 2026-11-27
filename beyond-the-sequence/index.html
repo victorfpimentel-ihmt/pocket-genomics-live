@@ -226,7 +226,7 @@ footer a{color:var(--mint);text-decoration:none}
 <div id="floats"></div>
 <div id="projBar"><span class="live"><span class="d"></span><span id="projLive">connecting…</span></span><span>Slide <b id="projN">1</b> / 20</span><span id="projT"></span><span class="rx" id="projRx"></span></div>
 <div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
-  <span id="buildT">2026-11-27 · build 8</span></div>
+  <span id="buildT">2026-11-27 · build 9</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -591,7 +591,7 @@ footer a{color:var(--mint);text-decoration:none}
   };
   window.__btsSync=function(i){ pub("sync",{slide:i,ts:Date.now(),id:myId},true); };
   connect();
-  if(isPres){ document.body.classList.add("presenter"); }
+  if(isPres && !proj){ document.body.classList.add("presenter"); }
   setInterval(beat,10000);
   setInterval(recount,8000);
   recount();
