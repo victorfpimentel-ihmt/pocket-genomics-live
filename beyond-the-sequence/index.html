@@ -6,6 +6,9 @@
 <title>Beyond the Sequence — Live</title>
 <meta name="description" content="Audience companion for the keynote Beyond the Sequence (2026). Anonymous, no account, nothing leaves your phone.">
 <meta name="theme-color" content="#05101a">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
 :root{
   --navy:#05101a; --navy2:#09182d; --green:#07241f; --slate:#122230;
@@ -138,6 +141,14 @@ details[open] summary:before{content:"▾ "}
   border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-top:4px}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--coral)}
 .chip.on .dot{background:var(--mint)} .chip.on{color:var(--mint)}
+#statusBar{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;
+  gap:8px;padding:7px 14px;font-size:11px;font-weight:600;letter-spacing:.04em;
+  background:rgba(5,16,26,.94);border-bottom:1px solid var(--line);color:var(--dim);
+  backdrop-filter:saturate(1.4) blur(8px)}
+#statusBar .d{width:8px;height:8px;border-radius:50%;background:var(--coral);flex:0 0 auto}
+#statusBar.on{color:var(--mint)} #statusBar.on .d{background:var(--mint);animation:pulse 1.8s infinite}
+#buildT{margin-left:auto;color:var(--dim);font-weight:400;font-variant-numeric:tabular-nums}
+body{padding-top:30px}
 #floats{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .fl{position:absolute;bottom:-40px;font-size:30px;animation:rise 3.4s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}
@@ -163,6 +174,8 @@ footer a{color:var(--mint);text-decoration:none}
 </head>
 <body>
 <div id="floats"></div>
+<div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
+  <span id="buildT">2026-11-27 · build 3</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -396,7 +409,8 @@ footer a{color:var(--mint);text-decoration:none}
   var TOPIC="bts-2026-ihmt-nova-7f3q";
   var BROKERS=[{n:"eclipse",u:"wss://mqtt.eclipseprojects.io:443/mqtt"},
                {n:"emqx",   u:"wss://broker.emqx.io:8084/mqtt"},
-               {n:"hivemq", u:"wss://broker.hivemq.com:8884/mqtt"}];
+               {n:"hivemq", u:"wss://broker.hivemq.com:8884/mqtt"},
+               {n:"mosquitto", u:"wss://test.mosquitto.org:8081/mqtt"}];
   var LABELS={p1:{A:"Lower",B:"No difference",C:"Higher",D:"Too few data"},
               p2:{A:"Generating data",B:"Analysing datasets",C:"Interpreting results",D:"Translating to action"}};
   var myId="u"+Math.random().toString(36).slice(2,10);
@@ -412,9 +426,19 @@ footer a{color:var(--mint);text-decoration:none}
     ["p1","p2","rx"].forEach(function(k){
       var c=document.getElementById("chip-"+k); if(!c) return;
       c.classList.toggle("on",online);
+      var sb=document.getElementById("statusBar"), st=document.getElementById("statusT");
+      if(sb&&st){
+        sb.classList.toggle("on",online);
+        var u2 = clients.filter(function(x){return x.up;}).map(function(x){return x.n;});
+        st.textContent = online
+          ? ("LIVE · "+countPeers()+" connected · via "+u2.join(", ")
+             +(isPres?" · PRESENTER":""))
+          : "OFFLINE · slides and voting still work, no shared counts";
+      }
+      var up = clients.filter(function(x){return x.up;}).map(function(x){return x.n;});
       c.querySelector(".t").textContent = online
-        ? (countPeers()+" phone"+(countPeers()===1?"":"s")+" connected")
-        : "local only — no live channel";
+        ? (countPeers()+" phone"+(countPeers()===1?"":"s")+" connected · "+up.join(" · "))
+        : "local only — this network is blocking the live channel";
     });
   }
   function countPeers(){
@@ -516,22 +540,22 @@ footer a{color:var(--mint);text-decoration:none}
   var SLIDES=[
    ["Pre-show","Scan, and you are part of the discovery."],
    ["Title","Beyond the Sequence — Scientific Innovation Keynote 2026."],
-   ["Four papers. One year.","Europe, Angola, a machine-learning method paper, and South America."],
-   ["The cost","This talk is not about the four papers. It is about what they cost."],
+   ["Four papers. One year.","And the promise: this talk is about what they cost."],
    ["Predict the science","Your turn: what happened inside recently active clusters?"],
    ["Clusters concentrate the resistance","Protective overall — yet active clusters carry more NRTI-core resistance."],
-   ["Geography, then time","West and North below Brazil; the South above it. And the DTG era rose again."],
+   ["Geography, then time","West and North below Brazil; the South above it. The DTG era rose again."],
    ["Europe","28% overall DRM, falling 1.42 points a year — but 8% of clusters cross a region."],
    ["Angola","17 provinces. NNRTI resistance 68.2%; INSTI resistance still 3.5%."],
    ["Machine learning","3,833 sequences, ROC AUC 0.94, and codon 157 ranked first."],
    ["Where the model is pointing","Codon 157 on the published integrase structure, PDB 1QS4."],
-   ["Three continents. One bottleneck.","~39,000 sequences, 9+ tools, nothing that held them together."],
+   ["Three continents. One bottleneck.","Nine separate tools — so I stopped waiting for someone to build it."],
    ["The greatest bottleneck","Your turn again."],
-   ["Every question needed its own tool","So I stopped waiting for someone to build it."],
    ["JAGUAR","One workflow, on your own computer, with no bioinformatician required."],
-   ["Six perspectives on one epidemic","Resistance, phylogeny, clusters, networks, statistics, forecasting."],
+   ["Six perspectives on one epidemic","What to watch for in the thirty seconds that follow."],
+   ["JAGUAR — 30 seconds","One dataset. Six answers. One workflow. No sound."],
    ["ATLAS","Annotation and Tree Layout Analysis System — any pathogen, any organism."],
-   ["Evolution and metadata in one view","Ebola virus, West Africa 2013–2016, 1,610 genomes."],
+   ["Evolution and metadata in one view","What to watch for in the thirty seconds that follow."],
+   ["ATLAS — 30 seconds","A tree, its metadata, and where it went. No sound."],
    ["Why this matters","The next four papers should not take anyone else three years."],
    ["We build it","Questions and collaboration — both anonymous unless you choose otherwise."]];
   var SRX=[["🤯","Mind-blowing"],["👏","Impressive"],["🔥","Exciting"],["💡","Inspiring"],["❤️","Love this"]];
