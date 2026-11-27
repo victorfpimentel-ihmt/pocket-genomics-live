@@ -86,12 +86,38 @@ summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--amber);list-st
 summary::-webkit-details-marker{display:none}
 summary:before{content:"▸ ";color:var(--amber)}
 details[open] summary:before{content:"▾ "}
+
+/* ---------- live tally ---------- */
+.live{margin-top:16px;display:none}
+.live.on{display:block}
+.bar{margin:0 0 9px}
+.bar .lab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.bar .lab b{color:var(--ink);font-weight:600}
+.bar .track{height:9px;border-radius:6px;background:var(--navy2);overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:6px;background:var(--mint);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.bar.mine .fill{background:var(--amber)}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-top:4px}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.chip.on .dot{background:var(--mint)} .chip.on{color:var(--mint)}
+#floats{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.fl{position:absolute;bottom:-40px;font-size:30px;animation:rise 3.4s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}
+  12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-78vh) scale(1.25)}}
+body.telao .wrap{max-width:1180px;padding:40px}
+body.telao section:not(#vote1):not(#vote2):not(#reactions),
+body.telao #questions,body.telao #collab,body.telao .priv,body.telao h1,body.telao footer{display:none}
+body.telao .opts{pointer-events:none;opacity:.9}
+body.telao h2{font-size:34px}
+body.telao .bar .lab{font-size:17px}
+body.telao .bar .track{height:14px}
 footer{margin-top:40px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
 footer a{color:var(--mint);text-decoration:none}
 .priv{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;color:var(--dim)}
 </style>
 </head>
 <body>
+<div id="floats"></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -111,6 +137,8 @@ footer a{color:var(--mint);text-decoration:none}
       <li><button class="opt" data-v="D"><span class="k">D</span> Too few data to tell</button></li>
     </ul>
     <p class="state" id="s-p1">Recorded. Watch the screen for the result.</p>
+    <div class="live" id="live-p1"></div>
+    <span class="chip" id="chip-p1"><span class="dot"></span><span class="t">local only</span></span>
     <details>
       <summary>Show me the published answer</summary>
       <p style="margin-top:12px">Clustering behaves overall as a protective factor — yet sequences inside recently active clusters carry a <strong style="color:var(--ink)">higher</strong> prevalence of resistance to the NRTI core. Answer <strong style="color:var(--mint)">C</strong>.</p>
@@ -130,6 +158,8 @@ footer a{color:var(--mint);text-decoration:none}
       <li><button class="opt" data-v="D"><span class="k">D</span> Translating evidence into action</button></li>
     </ul>
     <p class="state" id="s-p2">Recorded. Whichever one the room picks, the next two platforms were built for it.</p>
+    <div class="live" id="live-p2"></div>
+    <span class="chip" id="chip-p2"><span class="dot"></span><span class="t">local only</span></span>
   </section>
 
   <section id="reactions">
@@ -138,6 +168,7 @@ footer a{color:var(--mint);text-decoration:none}
     <hr class="rule">
     <p>Tap as often as you like. Your taps are counted on your phone only.</p>
     <div class="rx" id="rx"></div>
+    <span class="chip" id="chip-rx"><span class="dot"></span><span class="t">local only</span></span>
   </section>
 
   <section id="questions">
@@ -205,7 +236,7 @@ footer a{color:var(--mint);text-decoration:none}
   </section>
 
   <div class="priv">
-    <strong style="color:var(--muted)">What this page does with your data:</strong> nothing leaves your phone. Votes, reactions and drafts are kept in this browser's local storage so you do not lose them, and you can clear them below. There is no server, no analytics, no account and no cookie.
+    <strong style="color:var(--muted)">What this page does with your data:</strong> your questions and drafts never leave this phone — they live in this browser's local storage until you choose to email them. To show a live tally, the page publishes only an anonymous random id, your chosen letter (A–D) and your reactions to free public MQTT brokers; no name, no account, no cookie, no analytics, and the id changes every time you open the page. If those brokers are unreachable the page still works and simply says "local only" — it never shows a count it did not receive.
     <button class="btn" id="clear" style="margin-top:14px">Clear everything on this phone</button>
   </div>
 
@@ -216,6 +247,7 @@ footer a{color:var(--mint);text-decoration:none}
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -238,6 +270,7 @@ footer a{color:var(--mint);text-decoration:none}
       var b=e.target.closest(".opt"); if(!b) return;
       var v=b.dataset.v===get(key,null)?null:b.dataset.v;
       set(key,v); paint(v);
+      if(window.__btsVote) window.__btsVote();
     });
   });
 
@@ -251,7 +284,8 @@ footer a{color:var(--mint);text-decoration:none}
     var n=b.querySelector(".n");
     function paint(){ n.textContent = counts[i] ? "×"+counts[i] : ""; }
     paint();
-    b.addEventListener("click",function(){ counts[i]=(counts[i]||0)+1; set("bts.rx",counts); paint(); });
+    b.addEventListener("click",function(){ counts[i]=(counts[i]||0)+1; set("bts.rx",counts); paint();
+      if(window.__btsReact) window.__btsReact(r[0]); });
     box.appendChild(b);
   });
 
@@ -289,6 +323,111 @@ footer a{color:var(--mint);text-decoration:none}
     location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Beyond the Sequence — collaboration")+
       "&body="+encodeURIComponent(body);
   });
+
+  /* ================== live layer: public MQTT brokers ==================
+     Same transport as the main Pocket-sized Genomics page: several free,
+     account-less public brokers at once over WebSocket. Every number below
+     is counted from heartbeats actually received. If no broker connects the
+     page stays fully usable and simply says "local only" - it never invents
+     a count. ==================================================== */
+  var TOPIC="bts-2026-ihmt-nova-7f3q";
+  var BROKERS=[{n:"eclipse",u:"wss://mqtt.eclipseprojects.io:443/mqtt"},
+               {n:"emqx",   u:"wss://broker.emqx.io:8084/mqtt"},
+               {n:"hivemq", u:"wss://broker.hivemq.com:8884/mqtt"}];
+  var LABELS={p1:{A:"Lower",B:"No difference",C:"Higher",D:"Too few data"},
+              p2:{A:"Generating data",B:"Analysing datasets",C:"Interpreting results",D:"Translating to action"}};
+  var myId="u"+Math.random().toString(36).slice(2,10);
+  var clients=[], online=false, peers={}, seenMsg={}, msgN=0, lastFloat=0;
+  var telao=location.hash==="#telao";
+  if(telao) document.body.classList.add("telao");
+
+  function mine(k){return get("bts."+k,null);}
+
+  function chips(){
+    ["p1","p2","rx"].forEach(function(k){
+      var c=document.getElementById("chip-"+k); if(!c) return;
+      c.classList.toggle("on",online);
+      c.querySelector(".t").textContent = online
+        ? (countPeers()+" phone"+(countPeers()===1?"":"s")+" connected")
+        : "local only — no live channel";
+    });
+  }
+  function countPeers(){
+    var n=0,t=Date.now();
+    for(var k in peers){ if(t-peers[k].ts<=30000) n++; }
+    return n;
+  }
+  function recount(){
+    var t=Date.now();
+    for(var k in peers){ if(t-peers[k].ts>30000) delete peers[k]; }
+    ["p1","p2"].forEach(function(poll){
+      var box=document.getElementById("live-"+poll); if(!box) return;
+      if(!online){ box.classList.remove("on"); return; }
+      var tot=0,c={A:0,B:0,C:0,D:0};
+      for(var k in peers){ var v=peers[k][poll]; if(c.hasOwnProperty(v)){c[v]++;tot++;} }
+      if(!tot && !telao){ box.classList.remove("on"); return; }
+      box.classList.add("on");
+      var my=mine(poll), h="";
+      ["A","B","C","D"].forEach(function(o){
+        var pc = tot? Math.round(c[o]/tot*100):0;
+        h+='<div class="bar'+(my===o?" mine":"")+'"><div class="lab"><b>'+o+" · "+LABELS[poll][o]+
+           '</b><span>'+pc+"% · "+c[o]+'</span></div><div class="track"><div class="fill" style="width:'+pc+'%"></div></div></div>';
+      });
+      h+='<p class="note" style="margin-top:2px">'+tot+" response"+(tot===1?"":"s")+
+         " counted live from the phones in this room. Audience perception, not study data.</p>";
+      box.innerHTML=h;
+    });
+    chips();
+  }
+  function pub(ch,obj,retain){
+    if(!online) return false;
+    obj.m=myId+"-"+(++msgN);
+    var s=JSON.stringify(obj), sent=false;
+    clients.forEach(function(x){ if(!x.up) return;
+      try{ x.c.publish(TOPIC+"/"+ch,s,{qos:0,retain:!!retain}); sent=true; }catch(e){} });
+    return sent;
+  }
+  function beat(){ pub("hb",{id:myId,p1:mine("p1"),p2:mine("p2"),ts:Date.now()}); }
+  function handle(ch,raw){
+    var d; try{ d=JSON.parse(raw.toString()); }catch(e){ return; }
+    if(!d) return;
+    if(d.m){ if(seenMsg[d.m]) return; seenMsg[d.m]=1; }
+    if(ch==="hb"&&d.id){ peers[d.id]={ts:Date.now(),p1:d.p1,p2:d.p2}; recount(); }
+    else if(ch==="react"&&d.id!==myId){ floatEmoji(String(d.e||"👏").slice(0,8)); }
+  }
+  function status(){
+    online = clients.some(function(x){return x.up;});
+    recount();
+  }
+  function connect(){
+    if(typeof mqtt==="undefined"){ status(); return; }
+    BROKERS.forEach(function(b){
+      var slot={n:b.n,c:null,up:false}; clients.push(slot);
+      try{ slot.c=mqtt.connect(b.u,{clientId:"bts_"+myId+"_"+b.n,connectTimeout:8000,
+             keepalive:30,clean:true,reconnectPeriod:5000}); }catch(e){ return; }
+      slot.c.on("connect",function(){ slot.up=true;
+        try{ slot.c.subscribe(TOPIC+"/#"); }catch(e){}
+        status(); beat(); });
+      slot.c.on("close",function(){ slot.up=false; status(); });
+      slot.c.on("error",function(){ slot.up=false; status(); });
+      slot.c.on("message",function(t,m){ handle(String(t).slice(TOPIC.length+1),m); });
+    });
+  }
+  function floatEmoji(e){
+    var t=Date.now(); if(t-lastFloat<60) return; lastFloat=t;
+    var d=document.createElement("div");
+    d.className="fl"; d.textContent=e;
+    d.style.left=(6+Math.random()*86)+"%";
+    d.style.fontSize=(telao?54:26)+Math.round(Math.random()*14)+"px";
+    document.getElementById("floats").appendChild(d);
+    setTimeout(function(){ d.remove(); },3600);
+  }
+  window.__btsVote=function(){ beat(); recount(); };
+  window.__btsReact=function(e){ floatEmoji(e); pub("react",{id:myId,e:e}); };
+  connect();
+  setInterval(beat,10000);
+  setInterval(recount,8000);
+  recount();
 
   /* ---- clear ---- */
   document.getElementById("clear").addEventListener("click",function(){
