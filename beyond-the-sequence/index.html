@@ -87,6 +87,44 @@ summary::-webkit-details-marker{display:none}
 summary:before{content:"▸ ";color:var(--amber)}
 details[open] summary:before{content:"▾ "}
 
+
+/* ---------- slide stage ---------- */
+#stage{margin-top:22px}
+.stageWrap{position:relative;border-radius:16px;overflow:hidden;background:#040d0b;
+  border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.stageWrap img{display:block;width:100%;height:auto}
+.stageBar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.nav{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);
+  background:var(--slate);color:var(--ink);font-size:19px;line-height:1;cursor:pointer}
+.nav:disabled{opacity:.3}
+.pos{flex:1 1 auto;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pos b{color:var(--ink)}
+.livechip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;margin-left:8px;cursor:pointer;background:none}
+.livechip.on{color:var(--mint);border-color:var(--mint)}
+.livechip .d{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.livechip.on .d{background:var(--mint);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.thumbs::-webkit-scrollbar{height:4px}
+.thumbs::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.thumbs button{flex:0 0 94px;padding:0;border:2px solid transparent;border-radius:8px;
+  overflow:hidden;background:none;cursor:pointer;scroll-snap-align:center;position:relative}
+.thumbs img{display:block;width:100%;height:auto}
+.thumbs button.cur{border-color:var(--mint)}
+.thumbs button .n{position:absolute;left:3px;top:2px;font-size:9px;color:#fff;
+  background:rgba(0,0,0,.6);border-radius:3px;padding:0 4px}
+.slideCap{margin-top:12px;font-size:14.5px;color:var(--ink);line-height:1.45}
+.slideCap span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mint);font-weight:700;margin-bottom:5px}
+.srx{display:flex;gap:7px;margin-top:14px}
+.srx button{flex:1 1 0;background:var(--slate);border:1px solid var(--line);border-radius:12px;
+  padding:11px 2px 9px;cursor:pointer;color:var(--muted);font:inherit;font-size:10px;transition:.14s}
+.srx button .e{display:block;font-size:22px;line-height:1.1;margin-bottom:3px}
+.srx button:active{transform:scale(.93)}
+.srx button .n{color:var(--mint);font-weight:700}
 /* ---------- live tally ---------- */
 .live{margin-top:16px;display:none}
 .live.on{display:block}
@@ -104,8 +142,15 @@ details[open] summary:before{content:"▾ "}
 .fl{position:absolute;bottom:-40px;font-size:30px;animation:rise 3.4s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translateY(0) scale(.6)}
   12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-78vh) scale(1.25)}}
+body.presenter .wrap:before{content:"PRESENTER — the slide you open here opens on every phone following along. Keep this link to yourself.";
+  display:block;background:var(--amber);color:#1a1200;font-size:12px;font-weight:700;
+  border-radius:12px;padding:10px 14px;margin-bottom:18px}
 body.telao .wrap{max-width:1180px;padding:40px}
-body.telao section:not(#vote1):not(#vote2):not(#reactions),
+body.telao #stage{display:block}
+body.telao #stage .thumbs,body.telao #stage .stageBar,body.telao #stage .srx,
+body.telao #stage .note,body.telao #stage .eyebrow,body.telao #stage h2,
+body.telao #stage .rule{display:none}
+body.telao section:not(#vote1):not(#vote2):not(#reactions):not(#stage),
 body.telao #questions,body.telao #collab,body.telao .priv,body.telao h1,body.telao footer{display:none}
 body.telao .opts{pointer-events:none;opacity:.9}
 body.telao h2{font-size:34px}
@@ -124,6 +169,24 @@ footer a{color:var(--mint);text-decoration:none}
   <h1>You are not just an audience.<span class="alt">You are part of the discovery.</span></h1>
   <p class="lead">Victor Figueiredo Pimentel — Assistant Researcher, IHMT | NOVA — GHTM.</p>
   <p>Anonymous. No account, no app. Everything you tap stays on this phone — nothing is sent anywhere.</p>
+
+  <section class="plain" id="stage">
+    <p class="eyebrow">Follow along</p>
+    <h2>The slides, on your phone</h2>
+    <hr class="rule">
+    <div class="stageWrap"><img id="sImg" alt="" src="assets/slide-01.jpg"></div>
+    <div class="stageBar">
+      <button class="nav" id="sPrev" aria-label="Previous slide">‹</button>
+      <div class="pos"><b id="sNum">1</b> / 20
+        <button class="livechip" id="sFollow"><span class="d"></span><span id="sFollowT">follow</span></button>
+      </div>
+      <button class="nav" id="sNext" aria-label="Next slide">›</button>
+    </div>
+    <div class="thumbs" id="sThumbs"></div>
+    <p class="slideCap" id="sCap"></p>
+    <div class="srx" id="sRx"></div>
+    <p class="note">React to the slide you are on. Reactions are anonymous and appear on every phone in the room — and on the big screen if it is showing this page.</p>
+  </section>
 
   <section id="vote1">
     <p class="eyebrow">Interactive moment I</p>
@@ -337,6 +400,8 @@ footer a{color:var(--mint);text-decoration:none}
   var LABELS={p1:{A:"Lower",B:"No difference",C:"Higher",D:"Too few data"},
               p2:{A:"Generating data",B:"Analysing datasets",C:"Interpreting results",D:"Translating to action"}};
   var myId="u"+Math.random().toString(36).slice(2,10);
+  var roomRx={};                       // "slide:emojiIndex" -> live count
+  var isPres=location.hash==="#presenter";
   var clients=[], online=false, peers={}, seenMsg={}, msgN=0, lastFloat=0;
   var telao=location.hash==="#telao";
   if(telao) document.body.classList.add("telao");
@@ -393,7 +458,16 @@ footer a{color:var(--mint);text-decoration:none}
     if(!d) return;
     if(d.m){ if(seenMsg[d.m]) return; seenMsg[d.m]=1; }
     if(ch==="hb"&&d.id){ peers[d.id]={ts:Date.now(),p1:d.p1,p2:d.p2}; recount(); }
-    else if(ch==="react"&&d.id!==myId){ floatEmoji(String(d.e||"👏").slice(0,8)); }
+    else if(ch==="react"&&d.id!==myId){
+      floatEmoji(String(d.e||"👏").slice(0,8));
+      if(typeof d.s==="number"&&typeof d.i==="number"){
+        var k=d.s+":"+d.i; roomRx[k]=(roomRx[k]||0)+1;
+        if(typeof paintSrx==="function") paintSrx();
+      }
+    }
+    else if(ch==="sync"&&!isPres&&typeof d.slide==="number"){
+      if(!d.ts||(Date.now()-d.ts)<30*60*1000) onLiveSlide(d.slide);
+    }
   }
   function status(){
     online = clients.some(function(x){return x.up;});
@@ -423,11 +497,126 @@ footer a{color:var(--mint);text-decoration:none}
     setTimeout(function(){ d.remove(); },3600);
   }
   window.__btsVote=function(){ beat(); recount(); };
-  window.__btsReact=function(e){ floatEmoji(e); pub("react",{id:myId,e:e}); };
+  window.__btsReact=function(e, slide){
+    floatEmoji(e);
+    var i=-1; SRX.forEach(function(r,j){ if(r[0]===e) i=j; });
+    if(typeof slide==="number"&&i>=0){
+      var k=slide+":"+i; roomRx[k]=(roomRx[k]||0)+1; paintSrx();
+    }
+    pub("react",{id:myId,e:e,s:(typeof slide==="number"?slide:-1),i:i});
+  };
+  window.__btsSync=function(i){ pub("sync",{slide:i,ts:Date.now(),id:myId},true); };
   connect();
+  if(isPres){ document.body.classList.add("presenter"); }
   setInterval(beat,10000);
   setInterval(recount,8000);
   recount();
+
+  /* ================== slide stage ================== */
+  var SLIDES=[
+   ["Pre-show","Scan, and you are part of the discovery."],
+   ["Title","Beyond the Sequence — Scientific Innovation Keynote 2026."],
+   ["Four papers. One year.","Europe, Angola, a machine-learning method paper, and South America."],
+   ["The cost","This talk is not about the four papers. It is about what they cost."],
+   ["Predict the science","Your turn: what happened inside recently active clusters?"],
+   ["Clusters concentrate the resistance","Protective overall — yet active clusters carry more NRTI-core resistance."],
+   ["Geography, then time","West and North below Brazil; the South above it. And the DTG era rose again."],
+   ["Europe","28% overall DRM, falling 1.42 points a year — but 8% of clusters cross a region."],
+   ["Angola","17 provinces. NNRTI resistance 68.2%; INSTI resistance still 3.5%."],
+   ["Machine learning","3,833 sequences, ROC AUC 0.94, and codon 157 ranked first."],
+   ["Where the model is pointing","Codon 157 on the published integrase structure, PDB 1QS4."],
+   ["Three continents. One bottleneck.","~39,000 sequences, 9+ tools, nothing that held them together."],
+   ["The greatest bottleneck","Your turn again."],
+   ["Every question needed its own tool","So I stopped waiting for someone to build it."],
+   ["JAGUAR","One workflow, on your own computer, with no bioinformatician required."],
+   ["Six perspectives on one epidemic","Resistance, phylogeny, clusters, networks, statistics, forecasting."],
+   ["ATLAS","Annotation and Tree Layout Analysis System — any pathogen, any organism."],
+   ["Evolution and metadata in one view","Ebola virus, West Africa 2013–2016, 1,610 genomes."],
+   ["Why this matters","The next four papers should not take anyone else three years."],
+   ["We build it","Questions and collaboration — both anonymous unless you choose otherwise."]];
+  var SRX=[["🤯","Mind-blowing"],["👏","Impressive"],["🔥","Exciting"],["💡","Inspiring"],["❤️","Love this"]];
+  var cur=0, liveSlide=null, following=true;
+  var sImg=document.getElementById("sImg"), sNum=document.getElementById("sNum"),
+      sCap=document.getElementById("sCap"), sThumbs=document.getElementById("sThumbs"),
+      sFollow=document.getElementById("sFollow"), sFollowT=document.getElementById("sFollowT");
+  function pad(i){return (i<9?"0":"")+(i+1);}
+  SLIDES.forEach(function(sl,i){
+    var b=document.createElement("button");
+    b.innerHTML='<img loading="lazy" src="assets/slide-'+pad(i)+'.jpg" alt="Slide '+(i+1)+'"><span class="n">'+(i+1)+'</span>';
+    b.addEventListener("click",function(){ go(i,true); });
+    sThumbs.appendChild(b);
+  });
+  function paintStage(){
+    sImg.src="assets/slide-"+pad(cur)+".jpg";
+    sImg.alt="Slide "+(cur+1)+": "+SLIDES[cur][0];
+    sNum.textContent=cur+1;
+    sCap.innerHTML="<span>"+SLIDES[cur][0]+"</span>"+SLIDES[cur][1];
+    document.getElementById("sPrev").disabled = cur===0;
+    document.getElementById("sNext").disabled = cur===SLIDES.length-1;
+    var bs=sThumbs.children;
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle("cur", i===cur);
+    if(bs[cur] && bs[cur].scrollIntoView)
+      bs[cur].scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+    var onLive = liveSlide!==null && liveSlide===cur;
+    sFollow.classList.toggle("on", onLive && following);
+    sFollowT.textContent = liveSlide===null ? "follow"
+      : (onLive ? "live" : "back to live");
+    paintSrx();
+  }
+  function go(i,user){
+    if(i<0||i>=SLIDES.length) return;
+    cur=i;
+    if(user && liveSlide!==null && liveSlide!==i) following=false;
+    paintStage();
+    if(isPres && window.__btsSync) window.__btsSync(i);
+  }
+  document.getElementById("sPrev").addEventListener("click",function(){ go(cur-1,true); });
+  document.getElementById("sNext").addEventListener("click",function(){ go(cur+1,true); });
+  sFollow.addEventListener("click",function(){
+    if(liveSlide===null) return;
+    following=true; go(liveSlide,false);
+  });
+  (function(){
+    var x0=null,y0=null, w=document.querySelector(".stageWrap");
+    w.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+    w.addEventListener("touchend",function(e){
+      if(x0===null) return;
+      var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+      if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)) go(cur+(dx<0?1:-1),true);
+      x0=null;
+    },{passive:true});
+  })();
+  document.addEventListener("keydown",function(e){
+    if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT") return;
+    if(e.key==="ArrowLeft") go(cur-1,true);
+    if(e.key==="ArrowRight"||e.key===" ") { go(cur+1,true); if(e.key===" ") e.preventDefault(); }
+  });
+  /* per-slide reactions */
+  var srxCount=get("bts.srx",{}), srxBox=document.getElementById("sRx"), srxBtns=[];
+  SRX.forEach(function(r,i){
+    var b=document.createElement("button"); b.type="button";
+    b.innerHTML='<span class="e">'+r[0]+'</span>'+r[1]+' <span class="n"></span>';
+    b.addEventListener("click",function(){
+      var k=cur+":"+i; srxCount[k]=(srxCount[k]||0)+1; set("bts.srx",srxCount);
+      paintSrx();
+      if(window.__btsReact) window.__btsReact(r[0], cur);
+    });
+    srxBox.appendChild(b); srxBtns.push(b);
+  });
+  function paintSrx(){
+    srxBtns.forEach(function(b,i){
+      var room = roomRx[cur+":"+i]||0, me = srxCount[cur+":"+i]||0;
+      var n = online ? room : me;
+      b.querySelector(".n").textContent = n ? "×"+n : "";
+    });
+  }
+  function onLiveSlide(i){
+    liveSlide=i;
+    if(following) { cur=i; }
+    paintStage();
+  }
+  paintStage();
+  if(isPres && window.__btsSync) window.__btsSync(cur);
 
   /* ---- clear ---- */
   document.getElementById("clear").addEventListener("click",function(){
