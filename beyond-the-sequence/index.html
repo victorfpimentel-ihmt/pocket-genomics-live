@@ -204,6 +204,9 @@ body.proj #projBar{display:flex}
 #projBar .rx{margin-left:auto;display:flex;gap:14px;font-size:17px;color:var(--ink)}
 #projBar .rx i{font-style:normal;font-size:12px;color:var(--mint);margin-left:3px;
   position:relative;top:-5px;font-weight:700}
+#sVid{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.stageWrap.playing #sVid{display:block}
+.vidTag{position:absolute;right:12px;top:12px;z-index:3;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);background:rgba(5,16,26,.8);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 body.proj .fl{font-size:48px}
 footer{margin-top:40px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
 footer a{color:var(--mint);text-decoration:none}
@@ -214,7 +217,7 @@ footer a{color:var(--mint);text-decoration:none}
 <div id="floats"></div>
 <div id="projBar"><span class="live"><span class="d"></span><span id="projLive">connecting…</span></span><span>Slide <b id="projN">1</b> / 20</span><span id="projT"></span><span class="rx" id="projRx"></span></div>
 <div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
-  <span id="buildT">2026-11-27 · build 5</span></div>
+  <span id="buildT">2026-11-27 · build 6</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -226,7 +229,7 @@ footer a{color:var(--mint);text-decoration:none}
     <p class="eyebrow">Follow along</p>
     <h2>The slides, on your phone</h2>
     <hr class="rule">
-    <div class="stageWrap"><img id="sImg" alt="" src="assets/slide-01.jpg"></div>
+    <div class="stageWrap"><img id="sImg" alt="" src="assets/slide-01.jpg"><video id="sVid" playsinline muted preload="none" controlslist="nodownload noremoteplayback"></video></div>
     <div class="stageBar">
       <button class="nav" id="sPrev" aria-label="Previous slide">‹</button>
       <div class="pos"><b id="sNum">1</b> / 20
@@ -618,6 +621,23 @@ footer a{color:var(--mint);text-decoration:none}
     b.addEventListener("click",function(){ go(i,true); });
     sThumbs.appendChild(b);
   });
+  var CLIPS={14:"assets/jaguar30.mp4", 17:"assets/atlas30.mp4"};
+  var sVid=document.getElementById("sVid"), stageWrap=null;
+  function paintClip(){
+    if(!sVid) return;
+    stageWrap = stageWrap || document.querySelector(".stageWrap");
+    var src=CLIPS[cur];
+    if(src){
+      if(sVid.getAttribute("src")!==src){ sVid.setAttribute("src",src); sVid.load(); }
+      stageWrap.classList.add("playing");
+      sVid.currentTime=0;
+      var pr=sVid.play();
+      if(pr&&pr.catch) pr.catch(function(){ sVid.setAttribute("controls",""); });
+    }else{
+      stageWrap.classList.remove("playing");
+      try{ sVid.pause(); }catch(e){}
+    }
+  }
   function paintStage(){
     sImg.src="assets/slide-"+pad(cur)+".jpg";
     sImg.alt="Slide "+(cur+1)+": "+SLIDES[cur][0];
@@ -634,6 +654,7 @@ footer a{color:var(--mint);text-decoration:none}
     sFollowT.textContent = liveSlide===null ? "follow"
       : (onLive ? "live" : "back to live");
     paintSrx();
+    paintClip();
   }
   function go(i,user){
     if(i<0||i>=SLIDES.length) return;
