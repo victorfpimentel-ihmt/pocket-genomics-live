@@ -167,6 +167,42 @@ body.telao .opts{pointer-events:none;opacity:.9}
 body.telao h2{font-size:34px}
 body.telao .bar .lab{font-size:17px}
 body.telao .bar .track{height:14px}
+
+/* ---------- projection mode (#projetar): presenter drives, room watches ---------- */
+body.proj{padding-top:0;background:#000}
+body.proj .wrap{max-width:none;margin:0;padding:0}
+body.proj #statusBar,body.proj h1,body.proj footer,body.proj .priv,
+body.proj #questions,body.proj #collab,body.proj #reactions,
+body.proj #stage .thumbs,body.proj #stage .stageBar,body.proj #stage .srx,
+body.proj #stage .note,body.proj #stage .eyebrow,body.proj #stage h2,
+body.proj #stage .rule,body.proj #stage .slideCap,
+body.proj section:not(#stage):not(#vote1):not(#vote2){display:none}
+body.proj #vote1,body.proj #vote2{display:none}
+body.proj.showv1 #vote1,body.proj.showv2 #vote2{
+  display:block;position:fixed;right:26px;bottom:74px;width:min(36vw,520px);z-index:70;
+  background:rgba(5,16,26,.93);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);backdrop-filter:saturate(1.4) blur(10px);margin:0}
+body.proj #vote1 .opts,body.proj #vote2 .opts,
+body.proj #vote1 .eyebrow,body.proj #vote2 .eyebrow,
+body.proj #vote1 .note,body.proj #vote2 .note{display:none}
+body.proj #vote1 h2,body.proj #vote2 h2{font-size:19px;margin:0 0 12px}
+body.proj #stage{margin:0}
+body.proj .stageWrap{border:0;border-radius:0;box-shadow:none;height:100vh;
+  display:flex;align-items:center;justify-content:center;background:#000}
+body.proj .stageWrap img{width:100%;height:100%;object-fit:contain}
+#projBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:80;
+  align-items:center;gap:16px;padding:9px 20px;font-size:13px;color:var(--dim);
+  background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0));
+  font-variant-numeric:tabular-nums;pointer-events:none}
+body.proj #projBar{display:flex}
+#projBar b{color:var(--ink);font-weight:600}
+#projBar .live{display:inline-flex;align-items:center;gap:7px;margin:0}
+#projBar .d{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+#projBar.on .d{background:var(--mint);animation:pulse 1.8s infinite}
+#projBar .rx{margin-left:auto;display:flex;gap:14px;font-size:17px;color:var(--ink)}
+#projBar .rx i{font-style:normal;font-size:12px;color:var(--mint);margin-left:3px;
+  position:relative;top:-5px;font-weight:700}
+body.proj .fl{font-size:48px}
 footer{margin-top:40px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
 footer a{color:var(--mint);text-decoration:none}
 .priv{margin-top:26px;padding:16px;border:1px dashed var(--line);border-radius:14px;font-size:12.5px;color:var(--dim)}
@@ -174,8 +210,9 @@ footer a{color:var(--mint);text-decoration:none}
 </head>
 <body>
 <div id="floats"></div>
+<div id="projBar"><span class="live"><span class="d"></span><span id="projLive">connecting…</span></span><span>Slide <b id="projN">1</b> / 20</span><span id="projT"></span><span class="rx" id="projRx"></span></div>
 <div id="statusBar"><span class="d"></span><span id="statusT">connecting to the live channel…</span>
-  <span id="buildT">2026-11-27 · build 3</span></div>
+  <span id="buildT">2026-11-27 · build 4</span></div>
 <div class="wrap">
 
   <p class="eyebrow">Beyond the Sequence · Keynote 2026</p>
@@ -415,7 +452,9 @@ footer a{color:var(--mint);text-decoration:none}
               p2:{A:"Generating data",B:"Analysing datasets",C:"Interpreting results",D:"Translating to action"}};
   var myId="u"+Math.random().toString(36).slice(2,10);
   var roomRx={};                       // "slide:emojiIndex" -> live count
-  var isPres=location.hash==="#presenter";
+  var proj=location.hash==="#projetar"||location.hash==="#proj";
+  var isPres=location.hash==="#presenter"||proj;
+  if(proj) document.body.classList.add("proj");
   var clients=[], online=false, peers={}, seenMsg={}, msgN=0, lastFloat=0;
   var telao=location.hash==="#telao";
   if(telao) document.body.classList.add("telao");
@@ -434,6 +473,13 @@ footer a{color:var(--mint);text-decoration:none}
           ? ("LIVE · "+countPeers()+" connected · via "+u2.join(", ")
              +(isPres?" · PRESENTER":""))
           : "OFFLINE · slides and voting still work, no shared counts";
+      }
+      var pb=document.getElementById("projBar"), pl=document.getElementById("projLive");
+      if(pb&&pl){
+        pb.classList.toggle("on",online);
+        pl.textContent = online
+          ? (countPeers()+" phone"+(countPeers()===1?"":"s")+" in the room")
+          : "live channel unavailable";
       }
       var up = clients.filter(function(x){return x.up;}).map(function(x){return x.n;});
       c.querySelector(".t").textContent = online
@@ -594,6 +640,11 @@ footer a{color:var(--mint);text-decoration:none}
     paintStage();
     if(isPres && window.__btsSync) window.__btsSync(i);
   }
+  if(proj){
+    document.querySelector(".stageWrap").addEventListener("click",function(e){
+      go(e.clientX < window.innerWidth*0.25 ? cur-1 : cur+1, true);
+    });
+  }
   document.getElementById("sPrev").addEventListener("click",function(){ go(cur-1,true); });
   document.getElementById("sNext").addEventListener("click",function(){ go(cur+1,true); });
   sFollow.addEventListener("click",function(){
@@ -633,6 +684,26 @@ footer a{color:var(--mint);text-decoration:none}
       var n = online ? room : me;
       b.querySelector(".n").textContent = n ? "×"+n : "";
     });
+    paintProj();
+  }
+  /* --- projection chrome: slide number, title, and this slide's reactions --- */
+  var VOTE_SLIDE={3:"showv1", 11:"showv2"};
+  function paintProj(){
+    if(!proj) return;
+    var n=document.getElementById("projN"), t=document.getElementById("projT"),
+        rx=document.getElementById("projRx");
+    if(n) n.textContent=cur+1;
+    if(t) t.textContent=SLIDES[cur][0];
+    if(rx){
+      var h="";
+      SRX.forEach(function(r,i){
+        var c=roomRx[cur+":"+i]||0;
+        if(c) h+='<span>'+r[0]+'<i>'+c+'</i></span>';
+      });
+      rx.innerHTML=h;
+    }
+    document.body.classList.remove("showv1","showv2");
+    if(VOTE_SLIDE[cur]) document.body.classList.add(VOTE_SLIDE[cur]);
   }
   function onLiveSlide(i){
     liveSlide=i;
